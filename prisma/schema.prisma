@@ -14,7 +14,7 @@ datasource db {
 }
 
 model Room {
-  id        String    @id @default(uuid())
+  id        Int       @id @default(autoincrement())
   name      String
   price     Int
   capacity  Int
@@ -23,11 +23,12 @@ model Room {
 }
 
 model Booking {
-  id        String   @id @default(uuid())
-  userName  String
-  phone     String
-  date      DateTime
-  roomId    String
+  id        Int      @id @default(autoincrement())
+  roomId    Int
   room      Room     @relation(fields: [roomId], references: [id])
+  userName  String
+  bookingDate DateTime
   createdAt DateTime @default(now())
+
+  @@unique([roomId, bookingDate]) // ป้องกันจองซ้ำวันเดียวกัน
 }
