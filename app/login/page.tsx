@@ -6,25 +6,47 @@ import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
+
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
 
-    // ตัวอย่าง Login สำหรับส่งอาจารย์ (Demo)
-    if (username === "admin" && password === "1234") {
-      router.push("/dashboard");
-    } else {
-      setError("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+    // ดึง users ทั้งหมด
+    const storedUsers = localStorage.getItem("users");
+
+    if (!storedUsers) {
+      setError("ยังไม่มีบัญชีผู้ใช้ กรุณาสมัครสมาชิกก่อน");
+      return;
     }
+
+    const users = JSON.parse(storedUsers);
+
+    // ค้นหาผู้ใช้
+    const foundUser = users.find(
+      (user: any) =>
+        user.username === username && user.password === password
+    );
+
+    if (!foundUser) {
+      setError("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+      return;
+    }
+
+    // บันทึก session ผู้ใช้ปัจจุบัน
+    localStorage.setItem("currentUser", JSON.stringify(foundUser));
+
+    // ไปหน้า dashboard
+    router.push("/dashboard");
   };
 
   return (
     <main className="min-h-screen bg-[#2b1d14] text-[#f5e6d3] grid md:grid-cols-2">
-
-      {/* LEFT SIDE - SYSTEM INFO */}
+      
+      {/* LEFT SIDE */}
       <div className="flex flex-col justify-center px-12 py-20 border-r border-[#3a2a1f]">
         <h1 className="text-4xl font-light mb-6">
           Studio Booking System
@@ -35,7 +57,6 @@ export default function LoginPage() {
         </p>
 
         <div className="space-y-6 text-[#cbb9a6]">
-
           <div>
             <h3 className="text-[#d6b48a] text-lg mb-1">
               🎵 ห้องบันทึกเสียงมาตรฐานมืออาชีพ
@@ -68,21 +89,18 @@ export default function LoginPage() {
             <p>📍 ที่ตั้ง: Nakhonsitammarat, Thailand</p>
             <p>📞 ติดต่อ: 02-123-4567</p>
           </div>
-
         </div>
       </div>
 
-      {/* RIGHT SIDE - LOGIN FORM */}
+      {/* RIGHT SIDE - LOGIN */}
       <div className="flex items-center justify-center px-6 py-20">
-
         <div className="w-full max-w-md bg-[#3a2a1f] p-10 rounded-3xl shadow-2xl border border-[#4a3729]">
-
+          
           <h2 className="text-2xl mb-6 text-center text-[#d6b48a]">
             เข้าสู่ระบบ
           </h2>
 
           <form onSubmit={handleLogin} className="space-y-5">
-
             <div>
               <label className="text-sm text-[#cbb9a6]">
                 ชื่อผู้ใช้
@@ -137,7 +155,6 @@ export default function LoginPage() {
 
         </div>
       </div>
-
     </main>
   );
 }
