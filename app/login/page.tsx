@@ -1,14 +1,63 @@
-import Link from "next/link";
+"use client";
+
+import { useRouter } from "next/navigation";
 
 export default function Home() {
+  const router = useRouter();
+
   return (
-    <main className="min-h-screen flex items-center justify-center bg-black text-white">
-      <Link
-        href="/login"
-        className="bg-yellow-500 text-black px-6 py-3 rounded-lg"
-      >
-        ไปหน้า Login
-      </Link>
+    <main className="min-h-screen bg-[#2b1d14] text-[#f5e6d3] flex flex-col">
+
+      {/* Navbar */}
+      <nav className="flex justify-between items-center px-10 py-6 border-b border-[#3a2a1f]">
+        <h1 className="text-2xl font-semibold tracking-wide">
+          Studio Booking
+        </h1>
+
+        <div className="space-x-6 text-sm">
+          <button
+            onClick={() => router.push("/login")}
+            className="hover:text-[#d6b48a] transition"
+          >
+            เข้าสู่ระบบ
+          </button>
+
+          <button
+            onClick={() => router.push("/register")}
+            className="border border-[#d6b48a] px-4 py-1 rounded hover:bg-[#d6b48a] hover:text-[#2b1d14] transition"
+          >
+            สมัครสมาชิก
+          </button>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <section className="flex flex-1 flex-col items-center justify-center text-center px-6">
+        <h2 className="text-5xl font-light mb-6 leading-tight">
+          ระบบจองห้องสตูดิโอ
+          <br />
+          <span className="text-[#d6b48a] font-medium">
+            เรียบหรู สะดวก ทันสมัย
+          </span>
+        </h2>
+
+        <p className="max-w-2xl text-[#cbb9a6] mb-10 text-lg">
+          จองห้องบันทึกเสียงได้ง่าย ๆ ตรวจสอบเวลาว่างแบบเรียลไทม์
+          และจัดการทุกอย่างผ่านระบบออนไลน์
+        </p>
+
+        <button
+          onClick={() => router.push("/login")}
+          className="bg-[#d6b48a] text-[#2b1d14] px-8 py-3 rounded-full text-lg tracking-wide hover:opacity-80 transition shadow-lg"
+        >
+          ไปหน้า Login
+        </button>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-[#3a2a1f] text-center py-6 text-sm text-[#a38f7b]">
+        © 2026 Studio Booking System
+      </footer>
     </main>
   );
 }

@@ -1,4 +1,10 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+
 export default function Home() {
+  const router = useRouter();
+
   return (
     <main className="min-h-screen bg-[#2b1d14] text-[#f5e6d3]">
 
@@ -8,10 +14,17 @@ export default function Home() {
           Studio Booking
         </h1>
         <div className="space-x-6 text-sm">
-          <button className="hover:text-[#d6b48a] transition">
+          <button
+            onClick={() => router.push("/login")}
+            className="hover:text-[#d6b48a] transition"
+          >
             เข้าสู่ระบบ
           </button>
-          <button className="border border-[#d6b48a] px-4 py-1 rounded hover:bg-[#d6b48a] hover:text-[#2b1d14] transition">
+
+          <button
+            onClick={() => router.push("/login")}
+            className="border border-[#d6b48a] px-4 py-1 rounded hover:bg-[#d6b48a] hover:text-[#2b1d14] transition"
+          >
             สมัครสมาชิก
           </button>
         </div>
@@ -28,11 +41,13 @@ export default function Home() {
         </h2>
 
         <p className="max-w-2xl text-[#cbb9a6] mb-10 text-lg">
-          จองห้องซ้อมดนตรีหรือห้องบันทึกเสียงได้ง่าย ๆ 
-          ตรวจสอบเวลาว่างแบบเรียลไทม์ และจัดการทุกอย่างผ่านระบบออนไลน์
+          จองห้องถ่ายภาพและวิดิโอได้ง่าย ๆ ตรวจสอบเวลาว่างแบบเรียลไทม์ และจัดการทุกอย่างผ่านระบบออนไลน์
         </p>
 
-        <button className="bg-[#d6b48a] text-[#2b1d14] px-8 py-3 rounded-full text-lg tracking-wide hover:opacity-80 transition shadow-lg">
+        <button
+          onClick={() => router.push("/login")}
+          className="bg-[#d6b48a] text-[#2b1d14] px-8 py-3 rounded-full text-lg tracking-wide hover:opacity-80 transition shadow-lg"
+        >
           เริ่มจองห้อง
         </button>
       </section>
