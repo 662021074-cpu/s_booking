@@ -1,17 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
 
 export default function DashboardPage() {
-  const router = useRouter();
-
   const [room, setRoom] = useState("ห้องบันทึกเสียง");
   const [userType, setUserType] = useState("internal");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
-  const [slip, setSlip] = useState<File | null>(null);
   const [step, setStep] = useState<"form" | "success">("form");
   const [loading, setLoading] = useState(false);
 
@@ -23,48 +18,25 @@ export default function DashboardPage() {
       return;
     }
 
-    if (userType === "external" && !slip) {
-      alert("กรุณาแนบสลิปการชำระเงิน");
-      return;
-    }
-
     setLoading(true);
 
-    let slipUrl: string | null = null;
-
     try {
-      // 🔹 ถ้าเป็น external → upload สลิปก่อน
-      if (userType === "external" && slip) {
-        const fileName = `${Date.now()}-${slip.name}`;
+      const response = await fetch("/api/bookings", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          room,
+          user_type: userType,
+          date,
+          time,
+          price: pricePerHour,
+          slip_url: null,
+        }),
+      });
 
-        const { error: uploadError } = await supabase.storage
-          .from("slips")
-          .upload(fileName, slip);
-
-        if (uploadError) throw uploadError;
-
-        const { data } = supabase.storage
-          .from("slips")
-          .getPublicUrl(fileName);
-
-        slipUrl = data.publicUrl;
-      }
-
-      // 🔹 บันทึกข้อมูลลงตาราง
-      const { error: insertError } = await supabase
-        .from("bookings")
-        .insert([
-          {
-            room,
-            user_type: userType,
-            date,
-            time,
-            price: pricePerHour,
-            slip_url: slipUrl,
-          },
-        ]);
-
-      if (insertError) throw insertError;
+      if (!response.ok) throw new Error("Failed");
 
       setStep("success");
     } catch (error) {
@@ -95,10 +67,7 @@ export default function DashboardPage() {
 
               <select
                 value={userType}
-                onChange={(e) => {
-                  setUserType(e.target.value);
-                  setSlip(null);
-                }}
+                onChange={(e) => setUserType(e.target.value)}
                 className="bg-[#1a120b] px-4 py-2 rounded-lg"
               >
                 <option value="internal">ภายใน (ฟรี)</option>
@@ -119,24 +88,6 @@ export default function DashboardPage() {
               onChange={(e) => setTime(e.target.value)}
               className="bg-[#1a120b] px-4 py-2 rounded-lg mb-4"
             />
-
-            {userType === "external" && (
-              <div className="mb-4">
-                <img
-                  src="/qr.png"
-                  alt="QR"
-                  className="w-40 mb-4"
-                />
-
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) =>
-                    setSlip(e.target.files ? e.target.files[0] : null)
-                  }
-                />
-              </div>
-            )}
 
             <button
               onClick={handleConfirmBooking}
