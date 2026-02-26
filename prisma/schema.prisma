@@ -9,24 +9,10 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite" // เปลี่ยนเป็น postgresql ได้
-  url      = "file:./dev.db"
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
-model Room {
-  id        Int      @id @default(autoincrement())
-  name      String
-  createdAt DateTime @default(now())
-
-  bookings  Booking[]
-}
-model Booking {
-  id        Int      @id @default(autoincrement())
-  roomId    Int
-  room      Room     @relation(fields: [roomId], references: [id])
-  userName  String
-  bookingDate DateTime
-  createdAt DateTime @default(now())
-
-  @@unique([roomId, bookingDate]) // ป้องกันจองซ้ำวันเดียวกัน
+model Test {
+  id Int @id @default(autoincrement())
 }
