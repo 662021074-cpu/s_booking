@@ -1,13 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
-// GET: ดึงรายการห้องทั้งหมด
+// GET
 export async function GET() {
   try {
     const rooms = await prisma.room.findMany({
-      orderBy: {
-        id: "desc",
-      },
+      orderBy: { id: "desc" },
     });
 
     return NextResponse.json(rooms);
@@ -19,12 +17,11 @@ export async function GET() {
   }
 }
 
-// POST: เพิ่มห้องใหม่
+// POST
 export async function POST(req: Request) {
   try {
     const body = await req.json();
 
-    // ตรวจสอบข้อมูลเบื้องต้น
     if (!body.name || !body.price || !body.capacity) {
       return NextResponse.json(
         { message: "กรุณากรอกข้อมูลให้ครบ" },
@@ -32,18 +29,18 @@ export async function POST(req: Request) {
       );
     }
 
-  const rooms = await prisma.room.findMany({
+    const room = await prisma.room.create({
       data: {
         name: body.name,
-        price: Number(body.price),
-        capacity: Number(body.capacity),
+        price: body.price,
+        capacity: body.capacity,
       },
     });
 
-    return NextResponse.json(room, { status: 201 });
+    return NextResponse.json(room);
   } catch (error) {
     return NextResponse.json(
-      { message: "เกิดข้อผิดพลาดในการสร้างห้อง" },
+      { message: "เกิดข้อผิดพลาด" },
       { status: 500 }
     );
   }

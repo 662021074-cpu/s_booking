@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     return NextResponse.json(booking);
   } catch (error) {
     return NextResponse.json(
-      { message: "วันนั้นถูกจองแล้ว" },
+      { message: "บันทึกไม่สำเร็จ" },
       { status: 400 }
     );
   }
