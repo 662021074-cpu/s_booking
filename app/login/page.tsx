@@ -1,106 +1,112 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
 
-export default function LoginPage() {
-  const router = useRouter();
+export default function DashboardPage() {
+  const [roomId, setRoomId] = useState(1);
+  const [userType, setUserType] = useState("ภายใน (ฟรี)");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const [price, setPrice] = useState(0);
+  const [slipFile, setSlipFile] = useState<File | null>(null);
 
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-
-    const storedUsers = localStorage.getItem("users");
-
-    if (!storedUsers) {
-      setError("ยังไม่มีบัญชีผู้ใช้ กรุณาสมัครสมาชิกก่อน");
+  const handleConfirmBooking = async () => {
+    if (!date || !time) {
+      alert("กรุณาเลือกวันที่และเวลา");
       return;
     }
 
-    const users = JSON.parse(storedUsers);
+    let slipUrl = "";
 
-    const foundUser = users.find(
-      (user: any) =>
-        user.username === username && user.password === password
-    );
+    // จำลองการอัปโหลด (ถ้ายังไม่ใช้ Supabase)
+    if (slipFile) {
+      slipUrl = URL.createObjectURL(slipFile);
+    }
 
-    if (!foundUser) {
-      setError("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+    const response = await fetch("/api/bookings", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        roomId,
+        userType,
+        date,
+        time,
+        price,
+        slipUrl,
+      }),
+    });
+
+    if (!response.ok) {
+      alert("จองไม่สำเร็จ");
       return;
     }
 
-    localStorage.setItem("currentUser", JSON.stringify(foundUser));
-    router.push("/dashboard");
+    alert("จองสำเร็จ 🎉");
   };
 
   return (
-    <main className="min-h-screen bg-[#2b1d14] text-[#f5e6d3] flex items-center justify-center px-6">
-      
-      <div className="w-full max-w-md bg-[#3a2a1f] p-10 rounded-3xl shadow-2xl border border-[#4a3729]">
-        
-        <h2 className="text-2xl mb-6 text-center text-[#d6b48a]">
-          เข้าสู่ระบบ
-        </h2>
+    <main className="min-h-screen bg-[#2b1d14] text-white p-10">
+      <h1 className="text-4xl mb-8">Dashboard</h1>
 
-        <form onSubmit={handleLogin} className="space-y-5">
-          
-          <div>
-            <label className="text-sm text-[#cbb9a6]">
-              ชื่อผู้ใช้
-            </label>
-            <input
-              type="text"
-              className="w-full mt-1 p-3 rounded-lg bg-[#2b1d14] border border-[#4a3729] focus:border-[#d6b48a] focus:outline-none"
-              placeholder="กรอกชื่อผู้ใช้"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-            />
-          </div>
+      <div className="bg-[#3a2a1f] p-8 rounded-2xl w-full max-w-xl space-y-4">
 
-          <div>
-            <label className="text-sm text-[#cbb9a6]">
-              รหัสผ่าน
-            </label>
-            <input
-              type="password"
-              className="w-full mt-1 p-3 rounded-lg bg-[#2b1d14] border border-[#4a3729] focus:border-[#d6b48a] focus:outline-none"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
+        {/* เลือกห้อง */}
+        <select
+          value={roomId}
+          onChange={(e) => setRoomId(Number(e.target.value))}
+          className="w-full p-3 rounded bg-[#2b1d14]"
+        >
+          <option value={1}>🎙 ห้องบันทึกเสียง</option>
+          <option value={2}>📸 ห้องถ่ายภาพ</option>
+        </select>
 
-          {error && (
-            <p className="text-red-400 text-sm text-center">
-              {error}
-            </p>
-          )}
+        {/* ประเภท */}
+        <select
+          value={userType}
+          onChange={(e) => setUserType(e.target.value)}
+          className="w-full p-3 rounded bg-[#2b1d14]"
+        >
+          <option>ภายใน (ฟรี)</option>
+          <option>ภายนอก (มีค่าใช้จ่าย)</option>
+        </select>
 
-          <button
-            type="submit"
-            className="w-full bg-[#d6b48a] text-[#2b1d14] py-3 rounded-full font-medium hover:opacity-80 transition"
-          >
-            เข้าสู่ระบบ
-          </button>
+        {/* วันที่ */}
+        <input
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          className="w-full p-3 rounded bg-[#2b1d14]"
+        />
 
-        </form>
+        {/* เวลา */}
+        <input
+          type="time"
+          value={time}
+          onChange={(e) => setTime(e.target.value)}
+          className="w-full p-3 rounded bg-[#2b1d14]"
+        />
 
-        <div className="text-center mt-6 text-sm text-[#cbb9a6]">
-          ยังไม่มีบัญชี?{" "}
-          <Link
-            href="/register"
-            className="text-[#d6b48a] hover:underline"
-          >
-            สมัครสมาชิก
-          </Link>
+        {/* อัปโหลดสลิป */}
+        <div>
+          <label className="block mb-2">แนบสลิปการโอนเงิน</label>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) =>
+              setSlipFile(e.target.files ? e.target.files[0] : null)
+            }
+            className="w-full"
+          />
         </div>
+
+        <button
+          onClick={handleConfirmBooking}
+          className="w-full bg-[#d6b48a] text-black py-3 rounded-full"
+        >
+          ยืนยันการจอง
+        </button>
 
       </div>
     </main>
