@@ -7,17 +7,21 @@ async function checkAuthAndOwnership(id: number) {
   const session = await getServerSession(authOptions);
   if (!session) return { error: 401 };
 
-  const booking = await prisma.booking.findUnique({ where: { id } });
+  const booking = await prisma.booking.findUnique({
+    where: { id },
+  });
+
   if (!booking) return { error: 404 };
 
   const role = (session.user as any).role;
   const userId = Number((session.user as any).id);
 
+  // 🔐 RBAC check
   if (role !== "admin" && booking.userId !== userId) {
     return { error: 403 };
   }
 
-  return { booking, session };
+  return { booking };
 }
 
 // ✅ GET by id
@@ -26,47 +30,63 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   const id = Number(params.id);
-  if (isNaN(id))
+  if (isNaN(id)) {
     return NextResponse.json({ message: "Invalid ID" }, { status: 400 });
+  }
 
   const result = await checkAuthAndOwnership(id);
+
   if (result.error === 401)
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+
   if (result.error === 403)
     return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+
   if (result.error === 404)
     return NextResponse.json({ message: "Not found" }, { status: 404 });
 
-  return NextResponse.json(result.booking);
+  const booking = await prisma.booking.findUnique({
+    where: { id },
+    include: { room: true, user: true }, // 👈 include relation
+  });
+
+  return NextResponse.json(booking);
 }
 
-// ✅ PUT
-export async function PUT(
+// ✅ PATCH (Update)
+export async function PATCH(
   req: Request,
   { params }: { params: { id: string } }
 ) {
   const id = Number(params.id);
-  if (isNaN(id))
+  if (isNaN(id)) {
     return NextResponse.json({ message: "Invalid ID" }, { status: 400 });
+  }
 
   const result = await checkAuthAndOwnership(id);
-  if (result.error)
-    return NextResponse.json(
-      { message: "Unauthorized or Forbidden" },
-      { status: result.error }
-    );
+
+  if (result.error === 401)
+    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+
+  if (result.error === 403)
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+
+  if (result.error === 404)
+    return NextResponse.json({ message: "Not found" }, { status: 404 });
 
   const body = await req.json();
 
   const updated = await prisma.booking.update({
     where: { id },
     data: {
-      ...(body.roomId && { roomId: Number(body.roomId) }),
-      ...(body.date && { date: new Date(body.date) }),
-      ...(body.time && { time: body.time }),
-      ...(body.price && { price: Number(body.price) }),
-      ...(body.slipUrl !== undefined && { slipUrl: body.slipUrl }),
+      roomId: body.roomId ? Number(body.roomId) : undefined,
+      date: body.date ? new Date(body.date) : undefined,
+      time: body.time ?? undefined,
+      price: body.price ? Number(body.price) : undefined,
+      slipUrl:
+        body.slipUrl !== undefined ? body.slipUrl : undefined,
     },
+    include: { room: true, user: true },
   });
 
   return NextResponse.json(updated);
@@ -78,17 +98,25 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   const id = Number(params.id);
-  if (isNaN(id))
+  if (isNaN(id)) {
     return NextResponse.json({ message: "Invalid ID" }, { status: 400 });
+  }
 
   const result = await checkAuthAndOwnership(id);
-  if (result.error)
-    return NextResponse.json(
-      { message: "Unauthorized or Forbidden" },
-      { status: result.error }
-    );
+
+  if (result.error === 401)
+    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+
+  if (result.error === 403)
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+
+  if (result.error === 404)
+    return NextResponse.json({ message: "Not found" }, { status: 404 });
 
   await prisma.booking.delete({ where: { id } });
 
-  return NextResponse.json({ message: "Deleted successfully" });
+  return NextResponse.json(
+    { message: "Deleted successfully" },
+    { status: 200 }
+  );
 }
