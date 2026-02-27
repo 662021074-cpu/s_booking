@@ -1,10 +1,6 @@
-"use client";
-
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function Home() {
-  const router = useRouter();
-
   return (
     <main className="min-h-screen bg-[#2b1d14] text-[#f5e6d3]">
 
@@ -13,20 +9,21 @@ export default function Home() {
         <h1 className="text-2xl font-semibold tracking-wide">
           Studio Booking
         </h1>
+
         <div className="space-x-6 text-sm">
-          <button
-            onClick={() => router.push("/login")}
+          <Link
+            href="/register"
             className="hover:text-[#d6b48a] transition"
           >
-            เข้าสู่ระบบ
-          </button>
+            สมัครสมาชิก
+          </Link>
 
-          <button
-            onClick={() => router.push("/login")}
+          <Link
+            href="/login"
             className="border border-[#d6b48a] px-4 py-1 rounded hover:bg-[#d6b48a] hover:text-[#2b1d14] transition"
           >
-            สมัครสมาชิก
-          </button>
+            เข้าสู่ระบบ
+          </Link>
         </div>
       </nav>
 
@@ -41,15 +38,16 @@ export default function Home() {
         </h2>
 
         <p className="max-w-2xl text-[#cbb9a6] mb-10 text-lg">
-          จองห้องถ่ายภาพวิดิโอและบันทึกเสียงได้ง่าย ๆ ตรวจสอบเวลาว่างแบบเรียลไทม์ และจัดการทุกอย่างผ่านระบบออนไลน์
+          จองห้องถ่ายภาพวิดีโอและบันทึกเสียงได้ง่าย ๆ ตรวจสอบเวลาว่างแบบเรียลไทม์
+          และจัดการทุกอย่างผ่านระบบออนไลน์
         </p>
 
-        <button
-          onClick={() => router.push("/login")}
+        <Link
+          href="/dashboard"
           className="bg-[#d6b48a] text-[#2b1d14] px-8 py-3 rounded-full text-lg tracking-wide hover:opacity-80 transition shadow-lg"
         >
           เริ่มจองห้อง
-        </button>
+        </Link>
       </section>
 
       {/* Feature Section */}
@@ -86,6 +84,7 @@ export default function Home() {
       <footer className="border-t border-[#3a2a1f] text-center py-6 text-sm text-[#a38f7b]">
         © 2026 Studio Booking System
       </footer>
+
     </main>
   );
 }

@@ -1,111 +1,88 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
-export default function DashboardPage() {
-  const [roomId, setRoomId] = useState(1);
-  const [userType, setUserType] = useState("ภายใน (ฟรี)");
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState("");
-  const [price, setPrice] = useState(0);
-  const [slipFile, setSlipFile] = useState<File | null>(null);
+export default function LoginPage() {
+  const router = useRouter();
 
-  const handleConfirmBooking = async () => {
-    if (!date || !time) {
-      alert("กรุณาเลือกวันที่และเวลา");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async () => {
+    if (!email || !password) {
+      alert("กรุณากรอกอีเมลและรหัสผ่าน");
       return;
     }
 
-    let slipUrl = "";
+    setLoading(true);
 
-    // จำลองการอัปโหลด (ถ้ายังไม่ใช้ Supabase)
-    if (slipFile) {
-      slipUrl = URL.createObjectURL(slipFile);
+    try {
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Login failed");
+      }
+
+      alert("เข้าสู่ระบบสำเร็จ 🎉");
+
+      // ไปหน้า Dashboard
+      router.push("/dashboard");
+    } catch (error) {
+      console.error(error);
+      alert("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
     }
 
-    const response = await fetch("/api/bookings", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        roomId,
-        userType,
-        date,
-        time,
-        price,
-        slipUrl,
-      }),
-    });
-
-    if (!response.ok) {
-      alert("จองไม่สำเร็จ");
-      return;
-    }
-
-    alert("จองสำเร็จ 🎉");
+    setLoading(false);
   };
 
   return (
-    <main className="min-h-screen bg-[#2b1d14] text-white p-10">
-      <h1 className="text-4xl mb-8">Dashboard</h1>
+    <main className="min-h-screen bg-[#2b1d14] flex items-center justify-center text-white">
+      <div className="bg-[#3a2a1f] p-10 rounded-2xl w-full max-w-md space-y-6 shadow-xl">
 
-      <div className="bg-[#3a2a1f] p-8 rounded-2xl w-full max-w-xl space-y-4">
+        <h1 className="text-3xl font-bold text-center">Login</h1>
 
-        {/* เลือกห้อง */}
-        <select
-          value={roomId}
-          onChange={(e) => setRoomId(Number(e.target.value))}
-          className="w-full p-3 rounded bg-[#2b1d14]"
-        >
-          <option value={1}>🎙 ห้องบันทึกเสียง</option>
-          <option value={2}>📸 ห้องถ่ายภาพ</option>
-        </select>
-
-        {/* ประเภท */}
-        <select
-          value={userType}
-          onChange={(e) => setUserType(e.target.value)}
-          className="w-full p-3 rounded bg-[#2b1d14]"
-        >
-          <option>ภายใน (ฟรี)</option>
-          <option>ภายนอก (มีค่าใช้จ่าย)</option>
-        </select>
-
-        {/* วันที่ */}
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          className="w-full p-3 rounded bg-[#2b1d14]"
-        />
-
-        {/* เวลา */}
-        <input
-          type="time"
-          value={time}
-          onChange={(e) => setTime(e.target.value)}
-          className="w-full p-3 rounded bg-[#2b1d14]"
-        />
-
-        {/* อัปโหลดสลิป */}
+        {/* Email */}
         <div>
-          <label className="block mb-2">แนบสลิปการโอนเงิน</label>
+          <label className="block mb-2">Email</label>
           <input
-            type="file"
-            accept="image/*"
-            onChange={(e) =>
-              setSlipFile(e.target.files ? e.target.files[0] : null)
-            }
-            className="w-full"
+            type="email"
+            placeholder="example@email.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full p-3 rounded bg-[#2b1d14]"
           />
         </div>
 
+        {/* Password */}
+        <div>
+          <label className="block mb-2">Password</label>
+          <input
+            type="password"
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full p-3 rounded bg-[#2b1d14]"
+          />
+        </div>
+
+        {/* Button */}
         <button
-          onClick={handleConfirmBooking}
-          className="w-full bg-[#d6b48a] text-black py-3 rounded-full"
+          onClick={handleLogin}
+          disabled={loading}
+          className="w-full bg-[#d6b48a] text-black py-3 rounded-full font-semibold hover:opacity-80 transition"
         >
-          ยืนยันการจอง
+          {loading ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
         </button>
 
       </div>
