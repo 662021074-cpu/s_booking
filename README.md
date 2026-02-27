@@ -1,36 +1,113 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🎵 Studio Booking System
 
-## Getting Started
+ระบบจองสตูดิโอออนไลน์ พัฒนาด้วย Next.js ตามโจทย์วิชา Advanced Web  
+รองรับผู้ใช้งาน 2 ประเภท (User / Admin) พร้อมระบบ Authentication และ Role-based Access Control (RBAC)
 
-First, run the development server:
+---
+
+## 📌 Project Overview
+
+ระบบนี้อนุญาตให้ผู้ใช้ทำการจองห้องสตูดิโอผ่านเว็บแอปพลิเคชัน  
+โดยมีการจัดการสิทธิ์ดังนี้:
+
+- 👤 User: จัดการ booking ของตนเองเท่านั้น
+- 👑 Admin: จัดการ booking ทั้งหมดในระบบ
+
+ระบบถูกออกแบบตามแนวคิด MVC, CRUD, Authentication และ RBAC
+
+---
+
+## 🏗 Tech Stack
+
+- Next.js (App Router)
+- NextAuth (Credentials Provider)
+- Prisma ORM
+- PostgreSQL (Supabase)
+- Tailwind CSS
+
+---
+
+## 👥 Roles & Permissions
+
+### User
+- Create booking
+- View booking ของตนเอง
+- Edit booking ของตนเอง
+- Delete booking ของตนเอง
+- ไม่สามารถเข้าหน้า /admin
+
+### Admin
+- View booking ทั้งหมด
+- Edit booking ทั้งหมด
+- Delete booking ทั้งหมด
+- เข้าหน้า /admin ได้
+
+---
+
+## 🗄 Database Structure
+
+ใช้ PostgreSQL (Supabase) + Prisma ORM
+
+### User
+- id
+- email
+- password (hashed ด้วย bcrypt)
+- role (admin / user)
+- createdAt
+
+### Room
+- id
+- name
+- description
+- price
+
+### Booking
+- id
+- userId (FK → User)
+- roomId (FK → Room)
+- date
+- time
+- price
+- slipUrl
+- createdAt
+
+---
+
+## 🔌 API Endpoints
+
+### Authentication
+- POST /api/auth/[...nextauth]
+
+### Booking
+- GET /api/bookings
+- POST /api/bookings
+- GET /api/bookings/[id]
+- PATCH /api/bookings/[id]
+- DELETE /api/bookings/[id]
+
+---
+
+## 🔐 Authentication & RBAC
+
+- ใช้ NextAuth (Credentials)
+- ตรวจสอบสิทธิ์ที่ Backend
+- กรณีไม่ Login → 401 Unauthorized
+- กรณีไม่มีสิทธิ์ → 403 Forbidden
+- มี Ownership Check ก่อน Update/Delete
+
+---
+
+## 🧠 System Architecture (MVC)
+
+- Model → Prisma Models (User, Room, Booking)
+- View → Next.js Pages (Dashboard, Detail, Admin)
+- Controller → API Routes (/api/*)
+
+---
+
+# 🚀 How to Run Project (Complete Setup)
+
+## 1️⃣ Clone Repository
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+git clone https://github.com/662021074-cpu/s_booking
