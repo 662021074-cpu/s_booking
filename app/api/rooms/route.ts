@@ -24,27 +24,27 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { name, price, capacity } = body;
 
-   
-    if (!name || price == null || capacity == null) {
-      return NextResponse.json(
-        { message: "กรอกข้อมูลไม่ครบ" },
+    if (!name || !price || !capacity) {
+      return Response.json(
+        { message: "Missing required fields" },
         { status: 400 }
       );
     }
 
     const room = await prisma.room.create({
       data: {
-        name: String(name),
+        name,
+        price: Number(price),
+        capacity: Number(capacity),
       },
     });
 
-    return NextResponse.json(room, { status: 201 });
+    return Response.json(room, { status: 201 });
 
   } catch (error) {
-    console.error("CREATE ROOM ERROR:", error);
-
-    return NextResponse.json(
-      { message: "เกิดข้อผิดพลาด" },
+    console.error("ROOM ERROR:", error);
+    return Response.json(
+      { message: "Internal Server Error" },
       { status: 500 }
     );
   }
